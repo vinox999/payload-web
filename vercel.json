@@ -1,11 +1,11 @@
 {
   "functions": {
-    "index.py": {
+    "api/index.py": {
       "runtime": "python3.9",
       "maxDuration": 10
     }
   },
   "routes": [
-    { "src": "/(.*)", "dest": "/index.py" }
+    { "src": "/(.*)", "dest": "/api/index.py" }
   ]
 }
