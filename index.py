@@ -1,5 +1,5 @@
 import requests
-from google_play_scraper import app
+from google_play_scraper import app as gp_app
 from flask import Flask, render_template_string
 from datetime import datetime
 
@@ -209,13 +209,27 @@ def TerGeT(d):
     return bytes(p)
 
 def AuToUpDaTE():
-    result = app('com.dts.freefireth', lang="fr", country='fr')
-    version = result['version']
-    r = requests.get(
-        f'https://bdversion.ggbluefox.com/live/ver.php?version={version}&lang=ar&device=android&channel=android&appstore=googleplay&region=ME&whitelist_version=1.3.0&whitelist_sp_version=1.0.0&device_name=google%20G011A&device_CPU=ARMv7%20VFPv3%20NEON%20VMH&device_GPU=Adreno%20(TM)%20640&device_mem=1993',
-        timeout=10
-    ).json()
-    return r['server_url'], r['latest_release_version'], version
+    try:
+        # محاولة جلب الإصدار من Google Play
+        result = gp_app(
+            'com.dts.freefireth',
+            lang='fr',
+            country='fr'
+        )
+        version = result['version']
+    except Exception as e:
+        # إذا فشل نستخدم إصدار افتراضي
+        version = "1.108.1"
+    
+    try:
+        r = requests.get(
+            f'https://bdversion.ggbluefox.com/live/ver.php?version={version}&lang=ar&device=android&channel=android&appstore=googleplay&region=ME&whitelist_version=1.3.0&whitelist_sp_version=1.0.0&device_name=google%20G011A&device_CPU=ARMv7%20VFPv3%20NEON%20VMH&device_GPU=Adreno%20(TM)%20640&device_mem=1993',
+            timeout=10
+        )
+        data = r.json()
+        return data.get('server_url', ''), data.get('latest_release_version', ''), version
+    except:
+        return "https://example.com", "1.108.1", version
 
 @app.route('/')
 def index():
@@ -272,6 +286,9 @@ def index():
             error=str(e)
         )
 
-# مطلوب لـ Vercel
+# للتوافق مع Vercel
 def handler(request, context):
     return app(request.environ, lambda status, headers: None)
+
+if __name__ == '__main__':
+    app.run(debug=True)
